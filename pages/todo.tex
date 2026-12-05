@@ -85,91 +85,604 @@
     \item \textbf{Score-based stratified sampling}: Research question is about memorability regardless of engagement.
     \item \textbf{LLM-based labelling}: Gold standard quality but infeasible at scale.
     \item \textbf{Tier 1 only collection}: High precision but misses cross-discourse signals in r/gaming, r/movies, etc.
-\end{enumerate}
+
+% ============================================================
+% EXPERIMENTAL SETUP AND RESULTS
+% Required packages: booktabs, graphicx
+% ============================================================
+
+\section{Experimental Setup and Results}
+\label{sec:autodata-results}
+
+\subsection{Evaluation Environments}
+
+We evaluate AutoData across five environments:
+MASIVE, Argument Mining, AlignX, StyleDistance,
+and Rhetorical Questions. Each environment
+examines the downstream utility of task-specific
+training data constructed from Reddit.
+
+Our comparison distinguishes the original
+authors' published results [P], locally
+evaluated Original conditions [L], and
+AutoData conditions [L].
+
+AutoData uses a filtered Reddit corpus comprising
+13 monthly archives from June 2025 through
+June 2026. This period describes the source
+corpus coverage, not the exact date range of
+examples selected for each downstream dataset.
+
+We report the available training sizes,
+corpus periods, evaluation protocols, and
+model performance. Different tasks use
+different training units, including conversation
+paths, preference pairs, triplets, and labeled
+questions.
+
+\paragraph{Reporting conventions.}
+
+NR (\emph{Not Reported}) indicates that a value
+is unavailable or cannot be verified from
+the recovered experiment records.
+
+N/A (\emph{Not Applicable}) indicates that
+the quantity does not apply to the corresponding
+experimental condition.
+
+A dash (--) indicates a metric not reported
+under the corresponding evaluation protocol.
+
+Published results are denoted by [P], while
+locally evaluated results are denoted by [L].
+We do not directly rank published and local
+scores when their evaluation protocols or
+benchmark membership differ.
 
 
+% ============================================================
+% TRAINING DATA SOURCES
+% ============================================================
 
-\subsection*{Experiments}
+\subsection{Where the Training Data Comes From}
+\label{subsec:data-provenance}
 
-\begin{table}[t]
+Before comparing model performance, we examine
+the underlying training datasets.
+
+We distinguish the original source corpus from
+the task-specific examples used during training.
+The source corpus determines the population
+from which examples are collected, whereas
+training size measures the number of examples
+available to the corresponding learning procedure.
+
+The original papers use different historical
+Reddit populations and supervision mechanisms.
+AutoData instead constructs task-specific
+datasets from the common June 2025--June 2026
+source corpus.
+
+Table~\ref{tab:data-provenance} summarizes
+the source populations and training sizes.
+
+
+% Required packages in the preamble:
+% \usepackage{booktabs}
+% \usepackage{graphicx}
+
+% ============================================================
+% TABLE 1: DOWNSTREAM PERFORMANCE ON REDDIT ENVIRONMENTS
+% ============================================================
+
+\begin{table*}[t]
 \centering
+
+\caption{
+\textbf{Downstream performance across Reddit environments.}
+Comparison of datasets constructed by AutoData with original
+research datasets and representative reference baselines.
+All scores are scaled to 0--100.
+Bold indicates the better result between Original and AutoData.
+}
+
+\label{tab:reddit_main_results}
+
 \small
-\setlength{\tabcolsep}{6pt}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.20}
 
-\label{tab:improvement_stats_t03}
-\begin{tabular}{lccc}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}ll lrr rr rr@{}}
+
 \toprule
-Metric & Ours & Open-Web Agent & Reddit-Source Agent \\
-\midrule
-Overall relative TVD improvement (\%) & \textbf{8.44} & 6.45 & 5.16 \\
-Overall queries improved (\%) & \textbf{69.2} & 62.5 & 62.9 \\
-Mean improvement among improved queries (\%) & 21.42 & \textbf{22.81} & 20.73 \\
-\midrule
-High-TVD: relative TVD improvement (\%) & 8.14 & 7.82 & \textbf{8.43} \\
-High-TVD: queries improved (\%) & \textbf{63.6} & 61.0 & 58.4 \\
-High-TVD: mean improvement when improved (\%) & 19.38 & \textbf{19.78} & 19.54 \\
-\midrule
-Medium-TVD: relative TVD improvement (\%) & \textbf{8.65} & 5.46 & 2.80 \\
-Medium-TVD: queries improved (\%) & \textbf{57.0} & 49.5 & 42.1 \\
-Medium-TVD: mean improvement when improved (\%) & 23.06 & \textbf{25.49} & 21.92 \\
-\bottomrule
-\end{tabular}
-\caption{Improvement statistics after grounded re-evaluation on the matched (question, dataset) pairs using a High-TVD threshold of 0.3. Higher is better for all metrics.}
-\end{table}
-```latex
-\subsection{External Evaluation Results}
 
-\begin{table}[t]
+\textbf{Environment}
+& \textbf{Evaluation metric}
+& \multicolumn{3}{c}{\textbf{Reference baseline}}
+& \multicolumn{2}{c}{\textbf{Original}}
+& \multicolumn{2}{c}{\textbf{AutoData}} \\
+
+\cmidrule(lr){3-5}
+\cmidrule(lr){6-7}
+\cmidrule(lr){8-9}
+
+& 
+& \textbf{Method}
+& \textbf{Size}
+& \textbf{Score}
+& \textbf{Size}
+& \textbf{Score}
+& \textbf{Size}
+& \textbf{Score} \\
+
+\midrule
+
+% -------------------- MASIVE -------------------------------
+
+\textbf{MASIVE}
+& Development Macro-F1
+& Base mT5
+& 0
+& 46.58
+& 91,570
+& \textbf{50.62}
+& 93,736
+& 49.61 \\
+
+& Test Macro-F1
+& Base mT5
+& 0
+& 42.92
+&
+& 47.78
+&
+& \textbf{49.57} \\
+
+\midrule
+
+% -------------------- ARGUMENT MINING ----------------------
+
+\textbf{Argument Mining}
+& Background Claim F1
+& sMLM-LF
+& 120,031$^\dagger$
+& 48.00
+& 118,831
+& 49.10
+& 134,261$^\dagger$
+& \textbf{49.32} \\
+
+& Own Claim F1
+& sMLM-LF
+&
+& 42.00
+&
+& 42.71
+&
+& \textbf{42.74} \\
+
+& Data F1
+& sMLM-LF
+&
+& 48.00
+&
+& 49.63
+&
+& \textbf{49.96} \\
+
+& Micro Span-F1
+& --
+& --
+& --
+&
+& 46.50
+&
+& \textbf{46.66} \\
+
+\midrule
+
+% -------------------- ALIGNX -------------------------------
+
+\textbf{AlignX}
+& PRISM Accuracy
+& PBA (7\%)
+& 91,918
+& 52.43
+& 10,000
+& \textbf{60.00}
+& 10,000
+& 47.69 \\
+
+& P-SOUPS Accuracy
+& PBA (7\%)
+&
+& 76.59
+&
+& 70.42
+&
+& \textbf{71.86} \\
+
+& Pooled Accuracy
+& --
+& --
+& --
+&
+& \textbf{67.09}
+&
+& 64.15 \\
+
+\midrule
+
+% -------------------- STYLEDISTANCE ------------------------
+
+\textbf{StyleDistance}
+& Public STEL Accuracy
+& Released StyleDistance
+& NR
+& 90.43
+& 372,480
+& 89.00
+& 624,464
+& \textbf{89.57} \\
+
+& Public STEL-or-Content
+& Released StyleDistance
+&
+& 25.00
+&
+& \textbf{23.86}
+&
+& 22.71 \\
+
+& Derived STEL Accuracy
+& Released StyleDistance
+&
+& 93.97
+&
+& 85.86
+&
+& \textbf{85.97} \\
+
+& Derived STEL-or-Content
+& Released StyleDistance
+&
+& 74.03
+&
+& \textbf{61.96}
+&
+& 60.33 \\
+
+& Authorship Verification
+& Released StyleDistance
+&
+& 68.42
+&
+& \textbf{69.91}
+&
+& 69.23 \\
+
+\midrule
+
+% -------------------- RHETORICAL QUESTIONS -----------------
+
+\textbf{Rhetorical Questions}
+& Difference of Means (AUROC)
+& Chance
+& 0
+& 50.00
+& 384
+& 78.54
+& 317
+& \textbf{84.25} \\
+
+& Logistic Probe (AUROC)
+& Chance
+& 0
+& 50.00
+&
+& 60.48
+&
+& \textbf{81.34} \\
+
+& Hinge Probe (AUROC)
+& Chance
+& 0
+& 50.00
+&
+& 58.33
+&
+& \textbf{84.40} \\
+
+\bottomrule
+
+\end{tabular}%
+}
+
+\vspace{3pt}
+
+\begin{minipage}{\linewidth}
+\footnotesize
+
+\textit{Training size:}
+Number of source training examples for MASIVE and Argument
+Mining, preference pairs for AlignX, triplets for StyleDistance,
+and probe-fitting examples for Rhetorical Questions.
+Zero indicates no additional task-specific source training.
+$^\dagger$ denotes source-pool counts rather than verified
+consumed training counts.
+NR denotes an unverified training size.
+
+\smallskip
+
+\textit{Metrics:}
+Authorship Verification and Rhetorical Questions report the
+area under the receiver operating characteristic curve (AUROC).
+STEL and STEL-or-Content report accuracy.
+sMLM-LF denotes selective masked language modelling with
+Longformer.
+PBA denotes profile-based alignment.
+
+\smallskip
+
+\textit{Reference protocols:}
+Published reference configurations may differ from local
+evaluations.
+Yao et al.\ (2026), Figure 3, report cross-dataset rhetorical
+question transfer performance of approximately 70--80 AUROC
+on the 0--100 scale.
+The chance baseline is theoretical, not a trained model.
+Argument Mining results average five downstream seeds.
+MASIVE uses the historical 1,447-example evaluation.
+Historical StyleDistance results retain the documented
+evaluation-overlap limitation.
+
+\end{minipage}
+
+\end{table*}
+
+
+% ============================================================
+% TABLE 2: DATASET DIVERSITY AND DOWNSTREAM PERFORMANCE
+% ============================================================
+
+\begin{table*}[t]
 \centering
+
+\caption{
+\textbf{Dataset diversity and downstream performance across
+Reddit environments.}
+Random sampling, $k$-Center Greedy, and NovelSelect are
+evaluated at matched source training budgets.
+AutoData is included at its independently constructed dataset
+size.
+NovelSum measures dataset diversity, while Task score measures
+performance on the external evaluation benchmark.
+Bold compares the three matched-budget selection methods.
+}
+
+\label{tab:reddit_selection_results}
+
 \small
-\begin{tabular}{lccc}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.25}
+
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}l r rr rr rr rrr@{}}
+
 \toprule
-\textbf{Evaluation} & \textbf{Original} & \textbf{Ours} & \textbf{Best Ours} \\
-\midrule
-Argument Mining (Dr.~Inventor F1) &
-45.26 &
-\textbf{47.78} &
-\textbf{51.19} \\
 
-MASIVE $\rightarrow$ EmoEvent (Macro-F1) &
-27.30 &
-\textbf{31.35} &
-\textbf{31.35} \\
+\textbf{Environment}
+& \textbf{Training}
+& \multicolumn{2}{c}{\textbf{Random}}
+& \multicolumn{2}{c}{\textbf{$k$-Center Greedy}}
+& \multicolumn{2}{c}{\textbf{NovelSelect}}
+& \multicolumn{3}{c}{\textbf{AutoData}} \\
+
+\cmidrule(lr){3-4}
+\cmidrule(lr){5-6}
+\cmidrule(lr){7-8}
+\cmidrule(lr){9-11}
+
+& \textbf{size}
+& \textbf{NovelSum}
+& \textbf{Task score}
+& \textbf{NovelSum}
+& \textbf{Task score}
+& \textbf{NovelSum}
+& \textbf{Task score}
+& \textbf{Size}
+& \textbf{NovelSum}
+& \textbf{Task score} \\
+
+\midrule
+
+% -------------------- RHETORICAL QUESTIONS -----------------
+
+\textbf{Rhetorical Questions}
+& 100
+& 0.1758
+& 75.43
+& 0.2583
+& \textbf{80.55}
+& \textbf{0.2715}
+& 76.52
+& 317
+& --
+& 84.40 \\
+
+\textit{Twitter AUROC}
+& 200
+& 0.1801
+& 65.42
+& 0.2306
+& 65.91
+& \textbf{0.2359}
+& \textbf{75.47}
+& & & \\
+
+& 300
+& 0.1802
+& 69.10
+& 0.2035
+& \textbf{74.72}
+& \textbf{0.2057}
+& 61.75
+& & & \\
+
+\midrule
+
+% -------------------- MASIVE -------------------------------
+
+\textbf{MASIVE}
+& 1,000
+& 0.3121
+& --
+& 0.3697
+& --
+& \textbf{0.4716}
+& 57.30
+& NR
+& --
+& 63.65$^\ddagger$ \\
+
+\textit{EmoEvent Macro-F1}
+& 5,000
+& 0.3020
+& --
+& 0.3537
+& --
+& \textbf{0.4073}
+& --
+& & & \\
+
+& 10,000
+& 0.2955
+& --
+& 0.3463
+& --
+& \textbf{0.3841}
+& --
+& & & \\
+
+\midrule
+
+% -------------------- ARGUMENT MINING ----------------------
+
+\textbf{Argument Mining}
+& 1,000
+& -- & --
+& -- & --
+& -- & --
+& 134,261$^\dagger$
+& --
+& 46.66$^\ddagger$ \\
+
+\textit{Dr.\ Inventor Micro-F1}
+& 5,000
+& -- & --
+& -- & --
+& -- & --
+& & & \\
+
+& 10,000
+& -- & --
+& -- & --
+& -- & --
+& & & \\
+
+\midrule
+
+% -------------------- STYLEDISTANCE ------------------------
+
+\textbf{StyleDistance}
+& 1,000
+& -- & --
+& -- & --
+& -- & --
+& 624,464
+& --
+& 69.23$^\ddagger$ \\
+
+\textit{Authorship AUROC}
+& 5,000
+& -- & --
+& -- & --
+& -- & --
+& & & \\
+
+& 10,000
+& -- & --
+& -- & --
+& -- & --
+& & & \\
+
+\midrule
+
+% -------------------- ALIGNX -------------------------------
+
+\textbf{AlignX}
+& 1,000
+& -- & --
+& -- & --
+& -- & --
+& 10,000
+& --
+& 64.15$^\ddagger$ \\
+
+\textit{Pooled Preference Accuracy}
+& 5,000
+& -- & --
+& -- & --
+& -- & --
+& & & \\
+
+& 10,000
+& -- & --
+& -- & --
+& -- & --
+& & & \\
+
 \bottomrule
-\end{tabular}
-\caption{External evaluation results comparing the original source datasets
-with automatically discovered datasets. For argument mining, AutoData improves
-mean Dr.~Inventor F1 from 45.26 to 47.78, with the best run reaching 51.19.
-For affective-state modeling, Coverage/V2 AutoData achieves 31.35 Macro-F1 on
-EmoEvent compared with 27.30 for the matched original MASIVE baseline.}
-\label{tab:external_eval_results}
-\end{table}
-```
 
-\begin{table}[t]
-\centering
-\small
+\end{tabular}%
+}
 
-\label{tab:migration}
-\begin{tabular}{lcc}
-\toprule
-\textbf{Initial Bucket} & \textbf{Change} & \textbf{\# (\%)} \\
-\midrule
-High ($n=77$)
-    & \checkmark\ Improved (High$\rightarrow$Medium/Low) & 29 (37.7\%) \\
-    & -- No change (High$\rightarrow$High) & 48 (62.3\%) \\
-\midrule
-Medium ($n=107$)
-    & \checkmark\ Improved (Medium$\rightarrow$Low) & 32 (29.9\%) \\
-    & -- No change (Medium$\rightarrow$Medium) & 70 (65.4\%) \\
-    & $\times$ Worsened (Medium$\rightarrow$High) & 5 (4.7\%) \\
-\midrule
-\textbf{Overall} & Improved & \textbf{61 / 184 (33.2\%)} \\
-                 & Worsened & 5 / 184 (2.7\%) \\
-                 & Any bucket change & 66 / 184 (35.9\%) \\
-\bottomrule
-\end{tabular}
-\caption{Bucket migration after grounding (Ours).}
-\end{table}
+\vspace{3pt}
 
-% \experiment{name}{status}
+\begin{minipage}{\linewidth}
+\footnotesize
+
+\textit{Evaluation:}
+Task scores are scaled to 0--100.
+NovelSum retains its original numerical scale.
+Higher values are preferable for both metrics.
+Selection seed is 42.
+Authorship AUROC and pooled preference accuracy are the
+proposed summary metrics for StyleDistance and AlignX.
+
+\smallskip
+
+\textit{Full-data references:}
+The original Rhetorical Questions dataset contains 384 examples
+and achieves 58.33 AUROC under source-development probe
+selection.
+The historical MASIVE full-data result is 64.35 Macro-F1
+under the 2,799-example EmoEvent evaluation protocol.
+
+\smallskip
+
+\textit{Comparability:}
+AutoData results are reported at their actual dataset sizes,
+not at the matched selection budgets.
+Its Rhetorical Questions result uses the hinge probe.
+$^\dagger$ denotes an eligible source-pool count.
+$^\ddagger$ denotes historical references for which
+candidate-pool compatibility has not yet been established.
+NR denotes an unverified historical training size.
+Dashes indicate unavailable measurements, including pending
+AutoData NovelSum measurements.
+
+\end{minipage}
+
+\end{table*}

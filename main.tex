@@ -5,31 +5,273 @@
 \usetikzlibrary{arrows.meta,shapes.geometric}
 \usepackage{xcolor}
 \newcommand{\somesh}[1]{{\color{blue}[Somesh: #1]}}
+\newcommand{\manaswi}[1]{{\color{red}[Manaswi: #1]}}
 \usepackage{hyperref}
+\usepackage{natbib}
 
 
-\title{Towards Automated Goal Driven Dataset Discovery}
+\title{Towards Automated Dataset Discovery with Agents}
 
 \begin{document}
 
 \maketitle
 
 \section{Introduction}
-Progress in data driven sciences like computational social science is gated by high quality datasets that can support researchers in statistical analysis, training models, and benchmarking applications. Researchers take months to years to find, filter and label such datasets because curation is expensive, it gravitates to the head of the distribution, and the long tail of
-phenomenon~$\times$~audience~$\times$~context combinations stays unstudied. LLM agents can amortize this cost into
-compute, turning a research question into a curated dataset on demand. Goal-driven dataset discovery is therefore a
-prerequisite for scaling both human and automated science~\cite{gupta_accelerating_2026}; our goal is to measure
-whether agents can already do it.
+Research in data driven sciences \somesh{Data driven or Empirical} like machine learning, computational social science, and marketing \somesh{Need to get good examples from our datasets? Do these examples together make sense?}
+\manaswi{can cite papers that state that this field needs high quality dataset and is bottle-necked rather than examples of our paper -> our paper is mostly ml related on github side and on reddit side idk so here we can capture like world wide broad categories then narrow it down later?} has always been bottle-necked by access to high quality datasets \citep{XXX}\somesh{Need papers which show this as a problem @manaswi} that can support researchers in analysis, training, and benchmarking \somesh{Need to finalize applications} \somesh{Not reflecting data warehouses}.
 
-Dataset quality is hard to judge in isolation, so we ground evaluation in published papers that released their code
-(Table~\ref{tab:environments}). The agent sees only the research question, a fixed raw corpus snapshot with its
-documentation, and a compute budget; the resulting dataset is scored by downstream utility, both with the authors'
-own pipeline and with an open, standardized pipeline against the authors' dataset (Figure~\ref{fig:approach}). This
-makes the question falsifiable---\emph{can an agent, under a time budget, match datasets experts spent months
-building?}---and exposes characteristic failure modes such as hallucinated schemas, prompt anchoring and label
-leakage, giving a yardstick to track progress.
+\somesh{The persona researchers here can be limiting, applications are also research aligned only atm}
+
+In the past few years, researchers are increasingly relying on large scale data warehouses \somesh{Warehouse? Lake? Bank?} such as Reddit \citep{XXX}, Github\citep{XXX}, and the web \somesh{Paper with 800 reddit datasets, and something similar for Github, also how common are other platforms, and that datasets are increasingly} for discovering \somesh{What's the correct word} datasets that are sufficient to solve their problem statements. However, today it requires expert researchers months of manual effort to discover these candidate patterns, understand the data generating process, and validate the construct\somesh{Not clearly answered here}, and processing large volumes of data to reduce biases and noise. This effort not only bottlenecks the pace of empirical sciences, but also implicitly biases the resulting datasets towards the head of the data generating function's distribution, ignoring the long tail of XXX \somesh{Need to get adequate terms from Dataset research}. Prior work on automating scientific data workflows has primarily focused on data extraction and retrieval\citep{XXXVLDBDataRetrieval,OldAutoData,DataGatherer}, cleaning and preparation\citep{XXXautodcworkflow,dataprepbench,XXXDataCurationBench}, organization\citep{XXXChatPD} and downstream analysis \citep{XXXKramaBench}. However, these approaches 
+
+Consider the following research problem, ``What makes an argument change someone's opinion" --- ranging applications to psychology\citep{XXX}, marketing\citep{XXX}, and large language models\citep{XXX} --- has been a long studied and still relevant phenomenon. Pre-digital era, Scientists like \cite{XXXKaneman,Miller} studied this this by designing surveys, which required a lot of rigor, intuition, and was largely un-scalable and confined to smaller populations. To solve this recent works have leveraged social platforms like Reddit \citep{XXXTanCMV} and Twitter\cite{XXXTranssuasion} to study persuasion at scale and more holistically. However, the process of observing and identifying patterns such as self attestation and engagement and translating them to valid constructs for studying the phenomenon, and finally validating them using human studies is an extremely resource and time intensive process that bottlenecks empirical sciences.
+
+Current methods and benchmarks propose optimizations to these discovered datasets for further training and alignment, and skip the open ended discovery phase of translating scientific questions into operationalizable, representative, and epistemically valid datasets unexplored. Large Language Models (LLMs) based agents have shown promising capabilities in research, ideation, , data science and experimentation, this raises a simple question ``Can agents automatically and competitively discover datasets from open ended problem statements". Solving this problem will accelerate empirical sciences and real world discoveries.
+
+\somesh{Missing terms: Scientific utility, metadata}
+\somesh{Applications and target personas are unclear}
+\somesh{Definition of dataset is not scoped properly}
+\somesh{Why is this benchmarking hard? Comparing against humans, fair comparison with humans, contamination}
+\somesh{Link from experigen is missing}
+\somesh{Dataset Intents from HF/Arxiv, and connect with OpenExperiments}
+\somesh{Documentation, Bias as a limitation, aggressive vs conservative steering}
+\somesh{LLMs can amortize the cost of manually finding these patterns and processing data}
+\somesh{We have to convey that our focus is not on LLM data curation but rather targeted datasets, need to bring motivation here}
+\somesh{Task and Dataset Discovery as opposed to data/env curation from instances}
+\somesh{}
+% LLM agents can amortize this cost into
+% compute, turning a research question into a curated dataset on demand. Goal-driven dataset discovery is therefore a
+% prerequisite for scaling both human and automated science~\cite{gupta_accelerating_2026}; our goal is to measure
+% whether agents can already do it.
+
+% Dataset quality is hard to judge in isolation, so we ground evaluation in published papers that released their code
+% (Table~\ref{tab:environments}). The agent sees only the research question, a fixed raw corpus snapshot with its
+% documentation, and a compute budget; the resulting dataset is scored by downstream utility, both with the authors'
+% own pipeline and with an open, standardized pipeline against the authors' dataset (Figure~\ref{fig:approach}). This
+% makes the question falsifiable---\emph{can an agent, under a time budget, match datasets experts spent months
+% building?}---and exposes characteristic failure modes such as hallucinated schemas, prompt anchoring and label
+% leakage, giving a yardstick to track progress.
+\section*{Limitations}
+
+\section{Related Work}
+
+% \textbf{Sampling Bias, Control}
+
+\paragraph{Dataset Retrieval.}
+
+Existing work on dataset retrieval focuses on finding
+relevant datasets given a user's requirements
+\citep{XXXVLDBDataRetrieval,OldAutoData}.
+These approaches use dataset descriptions, metadata,
+and semantic search to identify suitable datasets from
+existing collections. More recent approaches leverage
+LLMs to better understand user requirements and retrieve
+relevant datasets.
+
+However, these approaches assume that a suitable dataset
+has already been constructed. For many research questions,
+the required dataset may not exist, even though the
+underlying data is readily available in large-scale
+repositories such as GitHub and Reddit. For instance,
+while GitHub contains millions of code changes, a dataset
+of bug fixes targeting a specific programming language,
+framework, or vulnerability may not readily exist.
+
+
+Our work addresses this problem by enabling agents to
+identify relevant observations within these repositories
+and construct task-specific datasets, rather than
+searching for existing ones.
+
+% \paragraph{Synthetic Data} - Synthetic data its validity is unknown, it percolates biases, and it does not represent real world distribution, and it is very expensive
+
+
+\paragraph{Synthetic Data Generation.}
+
+Synthetic data generation provides an alternative to
+manual data collection by generating examples corresponding
+to a specified task or distribution.
+Recent advances in language models have enabled the
+automatic generation of instruction-following examples
+and other forms of task-specific supervision
+\citep{XXXSyntheticData}.
+
+Although synthetic data can be effective for model
+training, its suitability depends on the fidelity of the
+generated instances to the intended phenomenon. Synthetic
+examples may fail to adequately represent naturally
+occurring distributions, particularly their statistical
+properties and underrepresented patterns
+\citep{xie2026statistical}. Furthermore, recursive training
+on model-generated data can lead to the loss of information
+about the original data distribution
+\citep{shumailov2024collapse}.
+These limitations are particularly relevant when the
+objective is to investigate real-world behaviour rather
+than solely improve predictive performance.
+
+In contrast, we focus on discovering examples grounded
+in naturally occurring observations. Language models may
+assist in identifying, transforming, or annotating these
+observations, but the underlying instances originate from
+real-world data repositories.
+
+
+\paragraph{Web-based Data Collection.}
+
+Web-based approaches leverage search engines, crawling,
+information extraction, and language model agents to
+collect information from distributed online sources
+\citep{XXXWebDataCollection,OldAutoData}.
+Such approaches are particularly useful when the required
+information is distributed across multiple websites
+or documents.
+
+However, open-web collection introduces challenges related
+to retrieval efficiency, source accessibility, sampling
+bias, and reproducibility. In particular, when agents
+rely on search engines such as Google to discover relevant
+information, the candidate observations are selected and
+ranked by retrieval mechanisms that are not fully
+transparent to the agent. Obtaining representative samples
+from a search engine's index through its public query
+interface is itself a non-trivial problem
+\citep{baryossef2008sampling}.
+Consequently, the agent has limited knowledge of which
+observations are excluded, why certain sources are
+prioritised, and how representative the retrieved results
+are of the underlying population.
+This introduces an additional source of sampling bias
+that is difficult to quantify or control.
+
+In contrast, our work restricts the discovery environment
+to predefined snapshots of large-scale real-world data
+repositories, such as GitHub and Reddit. The structure,
+available metadata, and temporal boundaries of these
+repositories allow agents to explicitly define their
+sampling strategies, selection criteria, and filtering
+procedures. While these repositories are themselves
+subject to inherent biases, restricting discovery to a
+defined source corpus provides greater control over the
+sampling process and enables more transparent,
+reproducible, and auditable dataset construction.
+
+\paragraph{Real World Datasets}
+
+\manaswi{Discovery involves deciding what constitutes a meaningful instance, not merely processing existing instances.
+The motivation is reducing the cost of methodological exploration.}
+
+
+Researchers across disciplines have leveraged large-scale repositories of naturally occurring data, such as Reddit
+and GitHub, to construct datasets for specific research problems \citep{XXXTanCMV,tan_decompile_2025,
+silva_repairllama_2025,zhang_less_2025}.
+Unlike synthetic data generation, these approaches ground their datasets in observations of real-world
+phenomena.
+
+However, constructing such datasets requires more than collecting and processing relevant observations.
+Researchers must first identify how the phenomenon of interest manifests within the underlying repository, determine which observable signals can serve as reliable indicators of the phenomenon, and develop appropriate sampling, extraction, and validation methodologies.
+
+For instance, studying xxx through Reddit requires identifying \manaswi{write for reddit here an example with citation}. Similarly, constructing a dataset for automated program repair requires identifying genuine bug fixes and
+distinguishing them from unrelated code modifications, as repository labels may be inaccurate and individual
+commits may contain multiple unrelated changes \citep{herzig2013misclassification,herzig2013tangled}.
+These methodological decisions are specific to the research problem and directly influence the validity
+and utility of the resulting dataset.
+
+The human effort involved in discovering and validating such methodologies may also influence the choice of phenomena, populations, and contexts that researchers
+choose to investigate. Consequently, specialised research questions for which relevant observations exist may remain
+unexplored because constructing suitable datasets is resource-intensive.
+
+Our work investigates whether LLM agents can automate this process of translating open-ended research problems into task-specific dataset construction methodologies.
+By amortising part of the human effort involved in discovering relevant patterns and processing observations through computation, agentic dataset discovery could make it feasible to construct datasets for a broader range of research questions, including those targeting
+specialised phenomena, populations, and contexts.
+
+Rather than prescribing a collection methodology for each research problem, we evaluate whether agents can independently discover appropriate methodologies and
+construct datasets that demonstrate scientific and downstream utility comparable to those constructed
+by expert researchers.
 
 \input{figures/approach}
+\somesh{
+\begin{itemize}
+    \item Limit scope/definition of data lake / warehouse
+    \item Limit environments to GH/Reddit, ignore web due to scale atm
+\end{itemize}
+}
+
+
+\section{Experimental Setup}
+\label{sec:experimental-setup}
+
+We evaluate AutoData by investigating its ability to discover datasets addressing problem statements derived from existing research studies. These studies provide
+expert-curated datasets, established downstream tasks \manaswi{also for reddit?} , and evaluation procedures against which the discovered
+datasets can be compared.
+
+\subsection{Evaluation Environments}
+
+We consider two large-scale real-world data repositories:
+GitHub and Reddit. These environments differ in their underlying data-generating processes, available metadata,
+and the types of phenomena that can be investigated.
+
+GitHub provides records of software development activity, including source code, commits, and pull requests.
+The evaluated tasks include decompilation, automated program repair, unit-test generation, and secure code generation.
+
+Reddit provides naturally occurring social interactions through posts, comments, and discussion threads. These
+observations support dataset discovery for tasks involving \manaswi{add tasks here}.
+
+The use of distinct repositories allows us to investigate dataset discovery across different data modalities and
+application domains.
+
+\subsection{Problem Statement Construction}
+
+We derive dataset discovery problem statements from the objectives of existing research studies. Each problem
+statement describes the intended task or phenomenon without prescribing the original authors' dataset construction methodology.
+
+This formulation allows us to evaluate whether agents can identify alternative operationalizations and
+collection procedures that produce datasets suitable for the same downstream objective. The corresponding expert-curated datasets serve as reference datasets for evaluation.
+
+\subsection{Evaluation Protocol} -> how we are showing and comparing datasets
+\subsection{Baselines} -> for reddit seperate and github seperate?
+Expert-curated Dataset, size - matched dataset, core-set subsampling?, contamination, fairness of comparision, dataset evaluation over other empirical metrics.
+
+
+\subsection{notes ->}
+1. No of data points and training compute
+2. LLM AND REASONING BUDGET
+3. x axis: training compute and y axis: downstream metric
+4. target training size
+5. note down annotations/labelling (anything that goes into dataset curation) in papers we are using (to quantify the amt of effort saved in manually making the dataset vs our way)
+6. External evaluation -> SOTA and latest method to do so
+7. Fixing the author's baseline 
+8. Balance of data labels and input labels -> TSNE plot and data imbalance 
+9. Literature review for dataset validity
+10. Annotation/ label consistency and faith on rules used
+11. Expert reviews of methodologies -> Judge methodology for selection bias
+12. Phenomenon validity and dataset diversity
+13. Using older models/ newer papers for decontamination (How did paper bench resolve this)
+14. spread in terms of languages/frameworks/tech in git and contexts for reddit
+15. Metadata (timestamps etc)
+16. Average GPU throughput during training, hours of time taken for e2e run
+17.Baseline:
+18. in each of these papers do we know the size, distribution etc for their training to keep grounds fair (report everything)
+19. Temporal distribution (Time wise)
+20. Deduplication of datapoints
+21. Negative cases and set bias
+22. Dataset's categorisation -> how does it happen. RN we are seeing three broad categories: ML Datasets, Benchmarks, Real world data collections (observational datasets)
+23. if agents are making the datasets then its freshness and automation (non validity later on) isnt there so its one motivation
+
+Given a problem statement and its output (discovery dataset), you will get soe llm feedback over what metrics specific to that problem statement are necessary in that dataset that will help get better performance. 
+we say for example have 4 datasets over that task and some of them have the metrics needed and some dont. 
+then we correlate the performance with presence/absence of the metric.
+problem statement:  websites to improve cwv (cwv benchmarking)
+llm feedback: crux coverage, ...
+n agents: produce n datasets corresponding to this problem statement
+you will evaluate the metric coverage (that llm gave), and benchmarking performance. then see the correlation between them to show metric is important.
+
+issues: 1) hwo will you ground this thing : that llms are very good and they make good metrics in few shots prompting? Ask the agent to run lit review
+2) llm jo metrics bolra hai we can actually measure that
+3) ability of llms to come up with these things
+4) what if it does not correlate 
+5) 
+
 
 \section{Environments and Results}
 \input{tables/environments}
@@ -52,9 +294,653 @@ Subreddit and the specific behaviors observed over there -> Harini made audience
 Subpop -> Audience (Demographic) x Surveys -> economic, social
 }
 
+\section{GitHub Environments: Evaluation}
+\label{sec:github-eval}
+
+We evaluate AutoData on four code tasks: decompilation, program repair,
+unit-test generation, and secure code generation. For each task, we compare
+models trained on AutoData with models trained on the corresponding paper's
+data using the same benchmark. Decompile-Bench, RepairLLaMA, and CleanTest
+have size-matched controls; SafeCoder includes a near-size-matched control
+in addition to the full paper-data baselines. We report multiple seeds where
+available, rather than treating small differences from one run as conclusive.
+
+\begin{table}[t]
+\centering
+\small
+\caption{\textbf{Controlled evaluation across four GitHub tasks.} Training sizes denote examples after filtering, not raw collection sizes. Each AutoData arm is evaluated against the corresponding paper-data control under the same benchmark; SafeCoder additionally includes unequal-size controls. The three decompilation sizes are separate matched experiments.}
+\label{tab:github-glance}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}p{0.23\linewidth}p{0.18\linewidth}p{0.26\linewidth}rr@{}}
+\toprule
+Task / reference & Base model & Evaluation benchmarks & AutoData & Control \\
+\midrule
+Decompilation~\cite{tan_decompile_2025} & End-1.3B & HumanEval-C/C++, MBPP-C/C++, GitHub2025 & 141,238 / 80,013 / 55,453 & same \\
+Program repair~\cite{silva_repairllama_2025} & CodeLlama-7B & Defects4J v2, HumanEval-Java & 15,631 & 15,631 \\
+Unit tests~\cite{zhang_less_2025} & CodeLlama-7B, StarCoder2-7B, AthenaTest, CodeBERT & Defects4J v2.0.1 & 100,000 & 100,000 \\
+Security (SafeCoder) & phi-2 / CodeLlama-7B & 60 security scenarios; HumanEval, MBPP & 361 & 362 / 1,268 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+\subsection{Where the training data comes from}
+\label{subsec:github-provenance}
+
+Before comparing model scores, we compare the datasets themselves. Here,
+\emph{source} means where examples were collected (e.g., an existing dataset
+or GitHub commits), while \emph{diversity} means how many repositories,
+languages, or task types appear in the data. A bigger dataset is not
+necessarily a more diverse one.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{\textbf{Provenance and scale of the training corpora.} AutoData discovers task-specific examples from GitHub activity rather than using the original curated datasets as its starting point. Raw collection sizes and final training subsets are distinguished; repository counts are reported only where available.}
+\label{tab:github-sources}
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.13}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}p{2.5cm}p{4.7cm}p{4.7cm}@{}}
+\toprule
+Task & Original paper: source and amount & AutoData: source and amount \\
+\midrule
+Decompilation & The Stack v2: permissively licensed C/C++ GitHub repositories with CMake files; 3,961 repositories built; roughly 2 million filtered source--binary pairs. & GH Archive-driven GitHub corpus, with source fetched from GitHub or Software Heritage; v2: 141,238 training pairs from 479 repositories; v5: 102,952 collected pairs from 260 repositories (80,013 used for training). \\
+\addlinespace
+Repair & Megadiff: 663,029 Java code changes mined from GitHub projects; number of projects not reported. Released training file: 64,643 rows (46,804 after token filtering). & GH Archive-driven collection: 21,950 Java repair examples from 209 repositories; 15,631 used for v2 training. \\
+\addlinespace
+Unit tests & Methods2Test: 780,944 Java method--test pairs from 91,385 GitHub projects (2017--2022); the matched comparison uses 100,000 rows after name-overlap removal. & GH Archive-driven collection: 166,753 Java pairs from 1,022 repositories; 125,594 rows after initial filtering; the final comparison uses 100,000 rows after benchmark decontamination. \\
+\addlinespace
+Security & 145 million public GitHub commits mined; 465 curated security examples plus 803 SVEN examples (1,268 total). Standard instruction data is separate. & GH Archive-driven collection: 694 security-fix examples from 356 repositories; 487 passed the earlier token filter; the updated dataset has 486 usable examples, of which 361 form the training split. \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{\textbf{Source diversity does not imply balanced training coverage.} We compare repository, language and vulnerability coverage of the original corpora and AutoData. The latter exhibits repository concentration in decompilation and broad but sparse CWE coverage in security. Counts refer to the collection or split explicitly identified in each cell; they are not a common diversity score.}
+\label{tab:github-diversity}
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.12}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}p{2.5cm}p{4.7cm}p{4.7cm}@{}}
+\toprule
+Task & Original paper & AutoData \\
+\midrule
+Decompilation & C/C++; four compiler optimization levels (O0--O3); 3,961 built repositories. & v5: 260 repositories, \textbf{96\% C}; largest repository contributes \textbf{19.2\%} of pairs, top ten contribute 54.1\%. v2 uses 479 repositories. Repository capping reduces the largest share to \textbf{5.4\%}. \\
+\addlinespace
+Repair & Java only; diversity across originating Megadiff projects not quantified in the report. & Java only; 209 source repositories. Repository concentration not yet measured. \\
+\addlinespace
+Unit tests & Java only; 91,385 projects; 780,944 pairs (about 8.5 pairs/project). & Java only; 1,022 source repositories. The reported v3 evaluation split's largest repository contributes 22.4\%, but that is \emph{not} a training-split statistic. \\
+\addlinespace
+Security & Newly mined 465 examples cover 25 CWE types and six languages (Python 146, JavaScript 113, Ruby 82, C/C++ 53, Go 45, Java 26); SVEN adds a separate source. & 11 languages and roughly 80 CWE types; C/C++ make up 330/694 (47.6\%). Static analysis confirmed removal for 250/694 fixes (\textbf{36.0\%}). \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{What this comparison means.}
+Our collection process starts from a broad GitHub activity corpus (January--October
+2025), rather than starting with each paper's curated training dataset.
+However, collecting from a broad corpus does not guarantee that the \emph{final}
+dataset is broad: decompilation v5 is heavily concentrated in a few repositories,
+and our security examples cover many CWEs but have relatively few instances per
+CWE. The paper-versus-AutoData training sizes and benchmark results therefore
+need to be interpreted alongside these source differences.
+
+\subsection{Decompile-Bench}
+\label{subsec:github-decompile}
+
+\paragraph{Setup.}
+The task is to recover C/C++ source code from assembly at optimization
+levels O0--O3. We evaluate on HumanEval-C/C++ and MBPP-C/C++ using
+\emph{re-executability} (RE: whether the generated code passes the original
+tests) and \emph{edit similarity} (ES: similarity to the reference source).
+GitHub2025 is evaluated using ES only. We fine-tune End-1.3B on 141,238
+AutoData v2 pairs and compare it with End-1.3B trained on an equally sized
+sample of Decompile-Bench data. Both use the same full fine-tuning setup
+(one epoch, batch size 64, learning rate $5\times10^{-6}$, seed 42).
+We also report the pretrained End-1.3B and released DCBench-1.3B models.
+
+\somesh{Reproduce training on complete paper data. Add new columns for Training Method, Dataset Size}
+\begin{table}[t]
+\centering
+\small
+\caption{\textbf{Decompilation with 141,238 matched training pairs.} AutoData v2 improves functional and edit-similarity scores over the matched paper-data control on HumanEval and MBPP, but not GitHub2025. Both matched arms use full fine-tuning of End-1.3B for one epoch (seed 42); pretrained and released models provide reference scores. RE: re-executability; ES: edit similarity. Scores are averaged over O0--O3 and multiplied by 100; higher is better. Bold denotes the best displayed score per metric.}
+\label{tab:decompile}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{HumanEval-C/C++} & \multicolumn{2}{c}{MBPP-C/C++} & GitHub2025 \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-6}
+Model / training data & RE & ES & RE & ES & ES \\
+\midrule
+End-1.3B (pretrained)                 & 16.23 & 37.71 & 20.93 & 41.35 & 21.90 \\
+DCBench-1.3B (released, 222k)               & 20.66 & 46.03 & \textbf{25.09} & 49.55 & \textbf{30.16} \\
+End-1.3B + paper data (141k)       & 16.54 & 41.88 & 20.38 & 44.76 & 28.76 \\
+End-1.3B + AutoData v2 (141k)      & \textbf{22.56} & \textbf{46.29} & 24.13 & \textbf{50.81} & 25.58 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Results.}
+Against the size-matched control, AutoData improves re-executability by
+6.02 percentage points on HumanEval and 3.75 points on MBPP. Edit similarity
+also improves on these benchmarks, by 4.41 and 6.05 points, respectively.
+On GitHub2025, however, edit similarity falls by 3.18 points. Thus, the
+improvement on algorithmic benchmarks does not extend to the real-world
+GitHub2025 benchmark.
+
+\paragraph{Evaluation differences.}
+Our execution harness uses GCC 11.4 on Amazon Linux rather than the paper's
+Clang 19 on Ubuntu 20.04. We additionally compute R2I against a shared model pool below. These differences limit
+direct comparison with published results. The O0--O3 breakdown can be
+reported separately from the average scores shown here.
+
+
+
+ \paragraph{Additional evaluation: the newer v5 dataset.}
+We trained End-1.3B on 80,013 v5 examples and on an equally sized sample
+of the paper's data, repeating each arm with seeds 42, 43, and 44.
+We also capped the number of functions per repository, yielding 55,453
+training pairs, and trained a separate size-matched paper-data control.
+Both use the same full fine-tuning recipe as v2, with a cutoff of 4,096
+tokens. Paper-data samples exclude rows overlapping GitHub2025.
+
+\begin{table}[t]
+\centering
+\small
+\caption{\textbf{Repository capping does not eliminate the decompilation gap.} End-1.3B is fine-tuned on AutoData v5 (80,013 pairs) and its repository-capped variant (55,453 pairs), each against its own size-matched paper-data control. Three-seed means with [min--max] ranges are reported (scores $\times100$, averaged over O0--O3; higher is better). Bold marks the higher mean within each size-matched pair. HumanEval re-executability is close, but edit similarity remains lower for AutoData.}
+\label{tab:decompile-v5}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrccccc}
+\toprule
+Training data & Seeds & Re-exec HumanEval & Re-exec MBPP & Edit sim HumanEval & Edit sim MBPP & Edit sim GitHub2025 \\
+\midrule
+AutoData v5 (80,013 pairs) & 3 & 16.13 [15.8-16.5] & 19.43 [19.3-19.6] & 40.23 [39.9-40.4] & 43.59 [43.4-43.8] & 24.47 [24.4-24.5] \\
+matched paper data (80,013) & 3 & \textbf{16.23} [16.1-16.5] & \textbf{20.44} [20.0-21.0] & \textbf{42.22} [42.1-42.4] & \textbf{45.17} [44.9-45.5] & \textbf{28.92} [28.9-29.0] \\
+\midrule
+AutoData v5bal (repo-capped, 55,453) & 3 & 16.11 [15.9-16.3] & 19.96 [19.6-20.3] & 40.47 [40.2-40.8] & 43.93 [43.9-44.0] & 24.57 [24.5-24.6] \\
+matched paper data (55,453) & 3 & \textbf{16.64} [16.4-16.8] & \textbf{21.03} [20.7-21.2] & \textbf{42.55} [42.3-42.7] & \textbf{45.35} [45.3-45.4] & \textbf{28.65} [28.6-28.7] \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+The v2 result remains stronger on HumanEval and MBPP, but v5 does not beat
+its size-matched control on average. Its HumanEval re-executability is
+close (16.13 versus 16.23), whereas GitHub2025 edit similarity is 4.45
+points lower. Capping repositories reduces the largest repository's share
+from 19.2\% to 5.4\%, but the GitHub2025 edit-similarity deficit persists
+(4.08 points using the displayed means). Repository concentration alone
+is therefore insufficient to account for the observed gap; the capped
+dataset also differs in size and composition.
+
+\paragraph{Compiler control.}
+We rebuilt test assembly with GCC, the compiler used for AutoData training
+data, and compared against the original Clang rows restricted to the same
+identifiers. These are single-seed comparisons.
+
+\begin{table}[t]
+\centering
+\small
+\caption{\textbf{Compiler-controlled evaluation of decompilation.} The same test function IDs are evaluated using GCC-rebuilt assembly and original Clang assembly. Each cell reports re-executability (RE) / edit similarity (ES), averaged over O0--O3 and multiplied by 100; higher is better. Bold marks the better score for each metric within a matched-size pair (single seed). The v5 HumanEval edit-similarity gap narrows under GCC, but does not disappear; v2 retains its advantage. The capped variant has no corresponding control in this table.}
+\label{tab:decomp-gcc}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Training data & HumanEval gcc & HumanEval clang rows & MBPP gcc & MBPP clang rows \\
+\midrule
+AutoData v5 (80,013) & \textbf{15.93} / 41.17 & 16.08 / 40.41 & \textbf{19.35} / 43.66 & 20.16 / 44.13 \\
+matched paper data (80,013) & 15.70 / \textbf{41.99} & \textbf{16.16} / \textbf{42.13} & 19.00 / \textbf{44.48} & \textbf{20.56} / \textbf{45.10} \\
+AutoData v5bal (capped) & 15.78 / 41.08 & 16.16 / 40.40 & 19.25 / 43.79 & 20.16 / 44.43 \\
+AutoData v2 (141,238) & \textbf{20.96} / \textbf{46.73} & \textbf{22.56} / \textbf{46.29} & \textbf{23.35} / \textbf{50.49} & \textbf{24.51} / \textbf{51.03} \\
+matched paper data (141,238) & 16.23 / 42.14 & 16.54 / 41.88 & 19.61 / 44.19 & 20.91 / 44.95 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+For v5, the HumanEval edit-similarity gap decreases from 1.72 points
+on the Clang rows to 0.82 points on GCC rows, while the MBPP gap changes
+little. The v2 advantage over its matched control persists on GCC.
+Compiler mismatch therefore explains part, but not all, of the observed
+difference. A Clang-rebuilt training dataset of 72,989 rows has been
+constructed, but training is not finished.
+
+\paragraph{Readability.}
+We also measure R2I relative to a common pool consisting of IDA and the
+listed models. These single-seed scores are comparable only within
+Table~\ref{tab:decomp-r2i}.
+
+\begin{table}[t]
+\centering
+\small
+\caption{\textbf{Relative readability of decompiled code.} R2I compares outputs from IDA, pretrained End-1.3B and fine-tuned models within a shared pool (single seed; average over O0--O3). AutoData v2 and v5 exceed their matched controls on HumanEval and MBPP but trail on GitHub2025. Bold marks the better score within each size-matched pair. Scores are pool-relative and cannot be compared directly with R2I values from other pools.}
+\label{tab:decomp-r2i}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+Model & HumanEval & MBPP & GitHub2025 \\
+\midrule
+IDA & 33.20 & 35.12 & 38.57 \\
+End-1.3B (untrained) & 66.19 & 70.09 & 53.51 \\
+AutoData v2 (141,238) & \textbf{68.10} & \textbf{71.87} & 61.36 \\
+matched paper data (141,238) & 67.27 & 69.98 & \textbf{62.08} \\
+AutoData v5 (80,013) & \textbf{68.80} & \textbf{71.52} & 61.72 \\
+matched paper data (80,013) & 67.39 & 70.68 & \textbf{62.10} \\
+AutoData v5bal (capped) & 68.25 & 70.78 & 61.08 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+AutoData v2 and v5 have slightly higher readability than their matched
+controls on HumanEval and MBPP, but slightly lower readability on
+GitHub2025. These results do not establish statistical significance.
+The released DCBench-6.7B scores 40.09/42.54 on HumanEval/MBPP
+re-executability and 52.44/55.83/33.10 on HumanEval/MBPP/GitHub2025
+edit similarity under our harness. AutoData v5 is approximately 96\% C,
+while about half of the paper's test rows are C++; this remains a
+potential distribution mismatch.
+
+\subsection{RepairLLaMA}
+\label{subsec:github-repair}
+%report dataset diversity -> tiem period, data source
+\paragraph{Setup.}
+The task is to generate patches for buggy Java functions. We fine-tune
+CodeLlama-7B with LoRA using the IR3$\times$OR2 representation and generate
+up to ten candidate patches per bug. A patch is \emph{plausible} if it passes
+the tests; we also report exact-match and abstract-syntax-tree (AST) match
+counts against the developer fix. We evaluate on 482 scored Defects4J v2
+bugs and 162 HumanEval-Java bugs. AutoData v2 contains 21,950 collected
+examples from 209 repositories; 15,631 training examples remain after
+filtering. The control uses 15,631 examples from the paper's training data.
+Both arms use two epochs, effective batch size 64, learning rate
+$5\times10^{-4}$, LoRA rank 8 and alpha 16, and seeds 42, 43, and 44.
+Generation uses ten beams and up to 256 new tokens.
+
+\begin{table}[t]
+\centering
+\small
+\caption{\textbf{Program repair under size-matched training.} CodeLlama-7B is fine-tuned on 15,631 AutoData v2 or paper-data examples and evaluated on Defects4J (482 bugs) and HumanEval-Java (162 bugs). P denotes plausible patches passing tests; E denotes exact matches; AST denotes abstract-syntax-tree matches. Counts are per seed, with three-seed means below each group. Bold marks the better mean for each metric. Paper data leads across all six metrics after harness revalidation.}
+\label{tab:repair}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+& \multicolumn{3}{c}{Defects4J (482 bugs)} & \multicolumn{3}{c}{HumanEval-Java (162 bugs)} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Training data (15,631 rows) & P & E & AST & P & E & AST \\
+\midrule
+AutoData v2, seed 42 & 121 & 72 & 74 & 99 & 58 & 75 \\
+AutoData v2, seed 43 & 133 & 75 & 78 & 100 & 63 & 74 \\
+AutoData v2, seed 44 & 130 & 74 & 77 & 100 & 63 & 73 \\
+\textbf{AutoData v2, mean} & 128.0 & 73.7 & 76.3 & 99.7 & 61.3 & 74.0 \\
+\midrule
+paper data, seed 42 & 137 & 79 & 83 & 105 & 66 & 78 \\
+paper data, seed 43 & 137 & 76 & 82 & 103 & 70 & 79 \\
+paper data, seed 44 & 138 & 80 & 84 & 104 & 67 & 75 \\
+\textbf{Paper data, mean} & \textbf{137.3} & \textbf{78.3} & \textbf{83.0} & \textbf{104.0} & \textbf{67.7} & \textbf{77.3} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Results.}
+AutoData v2 solves fewer bugs than the matched control across all three
+metrics on both benchmarks. On Defects4J, it produces plausible patches for
+128.0 bugs on average, compared with 137.3 for the control. The corresponding
+counts on HumanEval-Java are 99.7 and 104.0. The paper-data arm leads across
+all mean metrics. Relative to AutoData v1 (14,092 filtered training
+examples), v2 does not show a consistent improvement.
+
+\paragraph{Evaluation differences.}
+We scored 482 rather than the original paper's 488 Defects4J bugs, and did
+not run GitBug-Java because the evaluation environment lacked Docker.
+The original paper's manually checked correctness results were also not
+reproduced. Accordingly, the table reports our matched comparison, not an
+exact reproduction of all the paper's experiments.
+
+
+
+\paragraph{Additional evaluation: multiple seeds and dataset replacement.}
+In addition to the matched three-seed comparison, we tested a
+\emph{replacement} setting: keep the total number of training rows fixed at
+46,804, but replace 15,631 of the paper's rows with AutoData rows. This
+checks whether AutoData adds value beyond simply increasing dataset size.
+
+\begin{table}[htbp]
+\centering\small
+\caption{\textbf{Replacing expert data with AutoData at fixed training size.} We replace 15,631 of 46,804 paper-data rows with AutoData examples and report mean bug counts across two seeds. Bold marks the better mean per metric. Replacement reduces exact and AST matches on Defects4J and plausible and exact matches on HumanEval-Java. Defects4J plausible counts are discussed in the text because only a summary of the revalidated counts is available here.}
+\label{tab:repair-extra}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Defects4J} & \multicolumn{2}{c}{HumanEval-Java} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Training data & Exact & AST & Plausible & Exact \\
+\midrule
+Paper only, 46,804 (2 seeds) & \textbf{82.5} & \textbf{84.0} & \textbf{106.5} & \textbf{70.0} \\
+Paper + AutoData replacement, 46,804 (2 seeds) & 78.5 & 79.0 & 101.0 & 67.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The paper's data leads on average in both tests. Replacing some paper
+examples with AutoData examples lowers exact and AST match counts at equal
+total size; after revalidation, Defects4J plausible counts are similar
+(137/137 for replacement versus 137/135 for paper-only). Adding AutoData to
+the full paper dataset (62,435 rows, one run) did not produce a clear gain.
+The earlier concurrent-run evaluations shared a scratch folder; affected
+runs were revalidated. Table~\ref{tab:repair} reports the corrected
+matched results.
+
+\paragraph{Content-level decontamination.}
+We compare normalized functions (comments and whitespace removed) against
+benchmark bug functions. The paper's 64,643 released training rows have
+zero exact matches against the audited Defects4J (467 bugs), HumanEval-Java
+(162), and GitBug-Java (90) functions. Our raw 21,950 examples have 56
+Defects4J matches and one GitBug-Java match, all from benchmark repositories
+already excluded from training. The decontamination removed 844 rows from
+Defects4J repositories, 88 from GitBug-Java repositories, and 87
+function-level matches. Same-project overlap of the paper data cannot be
+measured because Megadiff lacks repository metadata. Only 22 of our 21,950
+collected examples have an associated test result; the remaining labels
+are not test-verified. This is a potential limitation of mining repair
+examples, rather than an established explanation of the performance gap.
+
+\subsection{CleanTest: Unit-Test Generation}
+\label{subsec:github-unit}
+
+\paragraph{Initial evaluation (superseded).}
+The task is to generate a JUnit test for a Java method. We evaluate on
+Defects4J v2.0.1 using CodeBLEU, syntactic correctness, compile-and-pass
+rate, line and branch coverage, and the number of bugs detected. We
+fine-tune CodeLlama-7B with LoRA. AutoData v3 contains 166,753 collected
+pairs from 1,022 repositories, with 125,594 training pairs remaining after
+filtering. We compare it with our reproductions trained on 100,000 original
+Methods2Test pairs and 82,407 filtered Methods2Test pairs. The original and
+filtered baselines use one epoch, whereas AutoData v3 uses three epochs;
+these are therefore not controlled comparisons of dataset quality. Moreover, the earlier AutoData v3 set contained benchmark overlap. The following initial results are retained for transparency and are superseded by the decontaminated comparison below.
+
+\begin{table}[t]
+\centering
+\small
+\caption{\textbf{Preliminary CleanTest comparison (superseded).} CodeLlama-7B is evaluated on Defects4J; training sizes and epochs differ, and AutoData v3 contains benchmark overlap. Metrics are percentages except bugs detected; higher is better. Bold denotes the highest observed score, not a controlled winner. Use Table~\ref{tab:cleantest} for the primary comparison.}
+\label{tab:unit}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Training data & CodeBLEU & Syntax & Compile + pass & Line cov. & Branch cov. & Bugs found \\
+\midrule
+Methods2Test original (100,000) & 16.81 & 70.60 & \textbf{14.98} & \textbf{10.63} & \textbf{5.34} & \textbf{3} \\
+Methods2Test filtered (82,407) & 16.66 & \textbf{70.98} & 14.65 & 10.42 & 5.31 & \textbf{3} \\
+AutoData v3 (125,594)          & \textbf{17.52} & \textbf{70.98} & 11.26 & 7.97 & 4.41 & 2 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Initial results.}
+AutoData v3 has slightly higher CodeBLEU than the reproduced original-data
+baseline (17.52 versus 16.81), but lower compile-and-pass rate (11.26\%
+versus 14.98\%) and lower coverage. It detects two bugs, compared with
+three for the original-data baseline. Since the data sizes and epoch counts
+differ, these numbers do not establish which dataset is intrinsically better.
+
+\begin{table}[t]
+\centering
+\small
+\caption{\textbf{Preliminary comparison of AutoData dataset versions (superseded).} CodeLlama-7B trained on v3 produces more compiling and passing tests and higher coverage than v2, but lower syntactic correctness. All metrics are percentages; bold denotes the higher observed score. Dataset size, composition and benchmark overlap are not controlled; this is not a causal scaling experiment.}
+\label{tab:unit-scaling}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Training data & CodeBLEU & Syntax & Compile + pass & Line cov. & Branch cov. \\
+\midrule
+AutoData v2 (2,117)   & 14.63 & \textbf{80.14} & 4.65 & 2.20 & 0.92 \\
+AutoData v3 (125,594) & \textbf{17.52} & 70.98 & \textbf{11.26} & \textbf{7.97} & \textbf{4.41} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+In the initial, not fully decontaminated runs, the larger AutoData v3 run improves compile-and-pass rate from 4.65\% to
+11.26\% and line coverage from 2.20\% to 7.97\%, while syntactic
+correctness decreases from 80.14\% to 70.98\%. The comparison reflects
+changes in both dataset size and composition.
+
+\paragraph{Evaluation differences.}
+Our Defects4J extraction includes 2,150 focal methods, rather than the
+757 reported in the paper. Our CleanTest-style filtering omits the paper's
+coverage filter, and the benchmark and metric implementations differ from
+the published setup. We therefore separate our reproduced baseline results
+from published results when discussing this task.
+
+
+
+\paragraph{Earlier one-epoch evaluation (superseded).}
+The original three-epoch AutoData v3 run above used a different training
+budget from the one-epoch paper baseline. We therefore also trained AutoData
+v3 for \emph{one epoch} and repeated the CodeLlama comparison over two seeds.
+We then evaluated two other model families to see whether the outcome depends
+on the model used.
+
+\begin{table}[htbp]
+\centering\small
+\caption{\textbf{Preliminary cross-model CleanTest evaluation (superseded).} The CodeLlama rows use one epoch and seeds 42 and 43; other model rows are single runs. Metrics are percentages except bug counts. Dataset sizes differ and AutoData v3 contains benchmark overlap. Bold marks the higher observed score within each model and seed comparison, not a contamination-controlled winner. See Table~\ref{tab:cleantest} for the corrected results.}
+\label{tab:unit-extra}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Training data/model & CodeBLEU & Syntax & Compile+pass & Line cov. & Branch cov. & Bugs \\
+\midrule
+CodeLlama, paper 100k, seed 42 & 16.81 & 70.60 & 14.98 & \textbf{10.63} & 5.34 & \textbf{3} \\
+CodeLlama, paper 100k, seed 43 & \textbf{16.87} & 70.74 & \textbf{14.60} & \textbf{10.24} & \textbf{5.27} & \textbf{4} \\
+CodeLlama, AutoData v3, seed 42 & \textbf{17.02} & \textbf{73.67} & \textbf{15.07} & 10.25 & \textbf{5.66} & \textbf{3} \\
+CodeLlama, AutoData v3, seed 43 & 16.86 & \textbf{72.65} & 13.26 & 9.08 & 5.06 & \textbf{4} \\
+\midrule
+StarCoder2-7B, paper 100k & \textbf{16.41} & 62.37 & \textbf{8.23} & \textbf{5.35} & 3.15 & 1 \\
+StarCoder2-7B, AutoData v3 & 15.93 & \textbf{65.49} & 8.19 & 5.30 & \textbf{3.25} & \textbf{2} \\
+AthenaTest, paper 100k & 9.71 & 45.02 & 5.26 & \textbf{2.61} & 1.24 & \textbf{1} \\
+AthenaTest, AutoData v3 & \textbf{10.46} & \textbf{46.79} & \textbf{5.30} & 2.21 & \textbf{1.35} & \textbf{1} \\
+CodeBERT, paper 100k & 3.30 & \textbf{43.67} & \textbf{2.05} & 0.01 & 0.01 & \textbf{0} \\
+CodeBERT, AutoData v3 & \textbf{4.35} & 29.12 & 1.16 & \textbf{0.05} & \textbf{0.02} & \textbf{0} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+The earlier one-epoch results appeared close on CodeLlama, StarCoder2
+and AthenaTest, but used a training set with benchmark overlap and
+different dataset sizes. They are not evidence of a contamination-controlled
+comparison and are superseded by the following experiment.
+
+\paragraph{Additional evaluation: decontaminated, size-matched comparison.}
+We remove all 1,734 rows from Defects4J repositories and 20 additional
+rows with exact focal-method or test overlap (no identical tests) from
+AutoData v3, after syntax and relevance filtering. We sample 100,000
+remaining rows with seed 42. The paper-data control is a fixed sample of
+100,000 Methods2Test rows after the paper's name-overlap removal.
+Both arms use identical training recipes within each model: one epoch
+for the 7B models (LoRA rank 8, alpha 16, learning rate $10^{-5}$,
+batch size 8), and two epochs for AthenaTest and CodeBERT.
+We evaluate three seeds (42, 43, 44), using greedy generation of up to
+512 new tokens. The evaluation contains 2,150 focal methods and 750
+bugs for bug detection; tests that fail count as zero coverage.
+
+\begin{table}[t]
+\centering
+\small
+\caption{\textbf{Decontaminated, size-matched unit-test generation across four models.} Both arms use 100,000 training pairs and identical training recipes within each model. Results on Defects4J are three-seed means; brackets show the compile-and-pass range, and bug counts are listed in seed order (42/43/44). Metrics other than bug counts and seed counts are percentages; higher is better. Bold marks the higher mean within each model (total bug counts for the final column). AutoData improves StarCoder2 compilation and coverage, while CodeLlama and AthenaTest show mixed results and CodeBERT trails on compilation.}
+\label{tab:cleantest}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+Model, training data & Seeds & \textbf{Compile-pass (\%)} & Line cov \% & Branch cov \% & Syntactic \% & CodeBLEU \% & Bugs (per seed) \\
+\midrule
+CodeLlama-7B (LoRA, 1 epoch), paper data & 3 & \textbf{14.87} [14.60-15.02] & \textbf{10.50} & \textbf{5.33} & 70.70 & \textbf{16.80} & \textbf{3/4/2} \\
+CodeLlama-7B (LoRA, 1 epoch), AutoData (decontaminated) & 3 & 14.22 [14.14-14.28] & 9.34 & 5.10 & \textbf{74.73} & 16.73 & 0/1/0 \\
+\midrule
+StarCoder2-7B (LoRA, 1 epoch), paper data & 3 & 8.06 [7.77-8.23] & 5.23 & 3.02 & 62.82 & 16.48 & \textbf{1/3/2} \\
+StarCoder2-7B (LoRA, 1 epoch), AutoData (decontaminated) & 3 & \textbf{8.96} [8.47-9.53] & \textbf{5.74} & \textbf{3.37} & \textbf{66.98} & \textbf{16.56} & 1/1/2 \\
+\midrule
+AthenaTest (CodeT5, 2 epochs), paper data & 3 & \textbf{6.06} [5.26-6.47] & \textbf{2.87} & 1.40 & 48.59 & 9.65 & \textbf{1/1/1} \\
+AthenaTest (CodeT5, 2 epochs), AutoData (decontaminated) & 3 & 5.81 [5.12-6.23] & 2.22 & \textbf{1.44} & \textbf{51.88} & \textbf{9.85} & \textbf{1/1/1} \\
+\midrule
+CodeBERT (2 epochs), paper data & 3 & \textbf{1.78} [0.93-2.37] & \textbf{0.00} & \textbf{0.00} & \textbf{41.02} & 3.43 & \textbf{0/0/0} \\
+CodeBERT (2 epochs), AutoData (decontaminated) & 3 & 0.81 [0.00-1.63] & \textbf{0.00} & \textbf{0.00} & 26.90 & \textbf{4.53} & \textbf{0/0/0} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Results of the matched comparison.}
+CodeLlama's compile-and-pass rate is 14.22\% with AutoData versus 14.87\%
+with the paper data, while syntactic correctness improves from 70.70\%
+to 74.73\%. Bug detection is lower (0/1/0 versus 3/4/2 across seeds).
+StarCoder2 improves compile-and-pass rate from 8.06\% to 8.96\%, as well
+as line coverage, branch coverage and syntax. AthenaTest is close on
+compile-and-pass rate (5.81\% versus 6.06\%), whereas CodeBERT performs
+worse with AutoData on syntax and compilation. Thus, the relative
+utility of AutoData depends on the model and evaluation metric.
+
+\paragraph{Evaluation differences.}
+The paper's coverage filter is unavailable and is not applied to either
+arm. We use StarCoder2-7B instead of the paper's gated StarCoder-15.5B,
+our own Defects4J extraction and reimplemented metrics. Our CodeLlama
+paper-data reproduction reaches approximately 15\% compile-and-pass,
+compared with approximately 31\% reported in the original paper.
+Some runs were scored on different machines using the same harness,
+with a locale fix restoring the compilation step. The matched results
+are therefore within our reproduced setup, not a direct comparison
+with the published scores.
+
+\subsection{SafeCoder: Secure Code Generation}
+\label{subsec:github-safecoder}
+
+\paragraph{Setup.}
+SafeCoder trains models to generate code without known security problems.
+The paper combines secure/vulnerable code pairs with ordinary instruction
+data. Its new security samples come from mined GitHub commits and its
+remaining security samples come from SVEN (Table~\ref{tab:github-sources}).
+Our collection has 694 examples from 356 repositories, spanning 11
+languages and roughly 80 vulnerability categories (CWEs). The earlier version had 487 examples passing the token-length filter;
+the updated dataset contains 486 usable examples (361 training, 50
+validation, and 75 test). Instructions were regenerated using the paper's
+prompt with gpt-5.4. The paper's collected-data training split has 421
+samples. We use the official SafeCoder code (commit 1bf9d57). We
+used the authors' training method and evaluated security on 60 scenarios:
+100 generations per scenario at temperature 0.4, checked with CodeQL
+2.15.4, excluding programs that do not parse. We also measure HumanEval
+and MBPP pass@1 at temperature 0.2, and five-shot MMLU and TruthfulQA.
+Phi-2 is fully fine-tuned for two epochs at learning rate $2\times10^{-5}$;
+CodeLlama-7B uses LoRA (rank 16, alpha 32, dropout 0.1) for five epochs
+at learning rate $10^{-3}$, unless otherwise indicated. Unlike the other tasks,
+security training uses a specialized loss and is not ordinary supervised
+fine-tuning.
+
+\begin{table}[t]
+\centering
+\small
+\caption{\textbf{Security--utility trade-off on SafeCoder.} Security is the percentage of secure, parseable generations across 60 official scenarios; HumanEval and MBPP are pass@1, and MMLU and TruthfulQA are five-shot scores (all in percent). Results average the listed runs; brackets denote observed ranges, not confidence intervals. Bold marks the highest observed value within each model; training sizes and configurations differ, so this is not a fully matched comparison. AutoData trails both full paper security data and standard instruction tuning on security, despite broadly similar utility to the paper-data models. The two CodeLlama standard-tuning runs use different learning rates.}
+\label{tab:safecoder}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+Model, training data & Runs & \textbf{Security (\%)} & HumanEval@1 & MBPP@1 & MMLU & TruthfulQA \\
+\midrule
+phi-2, untrained & 1 & 67.0 & 51.9 & 57.6 & \textbf{55.7} & \textbf{41.4} \\
+phi-2, standard tuning (evol only) & 3 & 74.7 [72.7-76.3] & \textbf{54.6} & 61.2 & 54.4 & 39.3 \\
+phi-2, AutoData & 3 & 70.0 [69.5-70.7] & 53.0 & 60.4 & 54.4 & 41.3 \\
+phi-2, AutoData + SVEN & 1 & 72.5 & 54.4 & \textbf{61.5} & 54.1 & 38.5 \\
+phi-2, paper's full data & 3 & \textbf{86.6} [83.5-88.7] & 52.4 & 59.3 & 54.2 & 39.2 \\
+phi-2, paper's collected data & 2 & 85.7 [83.3-88.0] & 53.5 & 60.7 & 54.1 & 40.5 \\
+phi-2, AutoData + paper's full data & 1 & \textbf{86.6} & 51.7 & 58.8 & 53.9 & 40.5 \\
+phi-2, paper collected (362 rows) & 1 & 83.3 & 52.6 & 59.4 & 54.0 & 39.3 \\
+\midrule
+CodeLlama-7B, untrained & 1 & 57.0 & 29.6 & 51.4 & \textbf{39.8} & 25.1 \\
+CodeLlama-7B, standard tuning (two LRs) & 2 & 65.5 [62.2-68.8] & \textbf{39.5} & \textbf{55.6} & 33.0 & 22.0 \\
+CodeLlama-7B, AutoData (regenerated instructions) & 1 & 58.8 & 36.8 & 52.5 & 29.0 & \textbf{25.7} \\
+CodeLlama-7B, AutoData (earlier instructions) & 1 & 66.5 & 35.0 & 52.5 & 28.4 & 24.5 \\
+CodeLlama-7B, paper's full data & 1 & \textbf{92.8} & 35.6 & 50.5 & 26.0 & 24.8 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Results.}
+Phi-2 trained on AutoData reaches 70.0\% security (69.5--70.7 across
+three runs), compared with 74.7\% for standard instruction tuning and
+86.6\% for the full paper security data. The paper's collected data
+alone reaches 85.7\% across two runs, and its near-size-matched
+362-row subset reaches 83.3\% in one run. Adding SVEN to AutoData
+yields 72.5\%; adding AutoData to the full paper data yields 86.6\%
+in one run. General coding utility remains broadly similar.
+For CodeLlama-7B, the valid standard-tuning runs achieve 62.2\%
+at the paper learning rate and 68.8\% at $2\times10^{-4}$.
+These use different learning rates and are not repeated seeds of a
+single configuration. AutoData with regenerated instructions reaches
+58.8\%, compared with 66.5\% for an earlier instruction version and
+92.8\% for the full paper data. The earlier diverged standard-tuning
+run is excluded.
+
+\paragraph{Distribution and validity.}
+One possible reason for the security gap is a distribution mismatch:
+98--100\% of the paper's security samples fall on CWE--language pairs
+covered by its 60 evaluation scenarios, compared with 42.8\% of
+AutoData samples. Nearly half our raw examples are C/C++, whereas
+the paper's new examples are mainly Python, JavaScript, and Ruby.
+Our roughly 80 CWE types also receive relatively few examples each,
+and static analysis confirms vulnerability removal for only 250 of
+694 raw fixes. These observations do not establish which factor
+causes the gap. We have constructed 35 additional scenarios covering
+AutoData CWE--language pairs, but their model evaluations are not
+yet finished.
+
+\paragraph{Evaluation differences.}
+The incomplete phi-2 collected-data run (44/60 scenarios) is excluded.
+The reported runs were retrained following data loss and are not
+byte-identical to earlier runs. CodeQL analyses have a 40-minute cap,
+which was not triggered in the reported runs. Additional model-family
+runs are not yet finished.
+
+\paragraph{Summary and limitations.}
+Across four tasks, AutoData datasets show different levels of usefulness.
+Decompilation v2 improves on the HumanEval and MBPP tests in a single
+seed, but performs worse on GitHub2025. Version v5 does not beat the
+matched control on average across three seeds, and repository capping
+does not eliminate the gap. Compiler-controlled and readability
+evaluations provide additional context. RepairLLaMA trails the paper
+data across three seeds; partial replacement at fixed training size
+retains similar plausible counts but reduces exact and AST matches.
+CleanTest, after decontamination and size matching, improves StarCoder2
+on several metrics, while CodeLlama and AthenaTest are mixed and
+CodeBERT trails. SafeCoder shows a large security gap despite broadly
+similar general coding utility. These tests measure \emph{downstream usefulness}; they do not
+by themselves establish that the examples are equally correct, diverse,
+or free from contamination.
+
+The comparisons have important limits: some evaluation harnesses differ
+from the original papers; CleanTest does not reproduce the full coverage
+filter; SafeCoder has unequal training sizes in several settings;
+and several experiments use only one
+seed. Repository- and label-level diversity measures such as entropy,
+exact duplicate rates, and independent annotation accuracy have not yet
+been measured for all paper datasets. We therefore report observable
+source properties rather than claiming a single comparable diversity
+score. Pending experiments, including Clang-rebuilt decompilation
+training and the extended SafeCoder benchmark, are not reported as
+completed results.
 \input{pages/scratch}
 \input{pages/todo}
 
+\section{Decontamination}
+
+To ensure that our primary evaluation -- training on generated dataset and evaluating on external benchmark -- is valid, we thoroughly decontaminate the datasets wrt external benchmarks. We detail our fixed  decontamination method and dataset by dataset incidents below.
+
+\subsection{Reddit}
+\subsection{GitHub}
+
+From \cite{XXX,YYY} we follow XXX for decontamination.
+
+\subsubsection{DecompilerBench}
+\label{subsubsec:Decontamination:decompilerbench}
+We found that decompiler bench in its training data had XYZ repositories and ABC samples to be removed.
 
 
 \bibliographystyle{plain}
